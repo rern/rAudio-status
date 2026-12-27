@@ -6,34 +6,34 @@ SECONDS=0
 
 arch=$( uname -m )
 if [[ $arch == armv6l ]]; then
-	opt='
+	args='
 -Wno-psabi
 -idirafter /usr/include
 '
 elif [[ $arch == armv7l ]]; then
-	opt='
+	args='
 -Wno-psabi
 '
 fi
-opt="
+args="
 $( [[ ! $1 ]] && echo -O2 )
-$opt
+$args
 _status.cpp
 -o /srv/http/bash/status
 $( pkg-config --cflags --libs alsa dbus-1 libcurl libmpdclient libsystemd libupnpp taglib )
 "
 if [[ $arch == armv6l ]]; then
-	opt+='
+	args+='
 -Wl,--disable-new-dtags
--Wl,--dynamic-linker=/opt/armv6-new/lib/ld-linux-armhf.so.3
--Wl,-rpath,/opt/armv6-new/lib:/usr/lib
+-Wl,--dynamic-linker=/args/armv6-new/lib/ld-linux-armhf.so.3
+-Wl,-rpath,/args/armv6-new/lib:/usr/lib
 '
 fi
 echo 
-echo g++ $opt
+echo g++ $args
 echo ...
 
-g++ $opt
+g++ $args
 
 if [[ $? == 0 ]]; then
 	cp /srv/http/bash/status{,.$arch}
