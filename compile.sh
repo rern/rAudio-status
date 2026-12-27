@@ -4,17 +4,13 @@
 
 SECONDS=0
 
-arch=aarch64
-file_bin=status
-if [[ -e /boot/kernel.img ]]; then
-	arch=armv6h
-	file_bin=_status
+arch=$( uname -m )
+if [[ $arch == armv6l ]]; then
 	opt='
 -Wno-psabi
 -idirafter /usr/include
 '
-elif [[ -e /boot/kernel7.img ]]; then
-	arch=armv7h
+elif [[ $arch == armv7l ]]; then
 	opt='
 -Wno-psabi
 '
@@ -23,19 +19,23 @@ opt="
 $( [[ ! $1 ]] && echo -O2 )
 $opt
 _status.cpp
--o $file_bin
+-o /srv/http/bash/status
 $( pkg-config --cflags --libs alsa dbus-1 libcurl libmpdclient libsystemd libupnpp taglib )
 "
+if [[ $arch == armv6l ]]; then
+	opt+='
+-Wl,--disable-new-dtags
+-Wl,--dynamic-linker=/opt/armv6-new/lib/ld-linux-armhf.so.3
+-Wl,-rpath,/opt/armv6-new/lib:/usr/lib
+'
+fi
 echo 
 echo g++ $opt
 echo ...
 
 g++ $opt
 
-[[ $? != 0 ]] && exit
-
-#mv /srv/http/bash/$file_bin{,.bak}
-cp -f $file_bin /srv/http/bash
-mv $file_bin status.$arch
-
-echo Compile duration: $SECONDS seconds
+if [[ $? == 0 ]]; then
+	cp /srv/http/bash/status{,.$arch}
+	echo Compile duration: $SECONDS seconds
+fi
